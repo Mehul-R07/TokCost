@@ -1,0 +1,233 @@
+{
+  "_meta": {
+    "last_updated": "2026-11-20",
+    "currency": "USD",
+    "price_unit": "per 1M tokens",
+    "notes": [
+      "Standard (non-batch, non-cached) API prices.",
+      "context_window is the combined input + output budget. max_input / max_output are separate caps where the provider lists them.",
+      "long_context: when input tokens exceed above_input_tokens, the whole request is billed at the higher rate.",
+      "price_changes: announced future prices; the script uses the latest one whose effective date has passed."
+    ],
+    "sources": {
+      "openai_pricing": "https://developers.openai.com/api/docs/pricing",
+      "openai_models": "https://developers.openai.com/api/docs/models",
+      "anthropic_pricing": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "anthropic_models": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "google_pricing": "https://aistudio.google.com/docs/pricing",
+      "google_models": "https://aistudio.google.com/docs/models"
+    }
+  },
+  "models": {
+    "gpt-6.2-astra": {
+      "provider": "openai",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 16.0, "output_per_1m": 60.0 }
+    },
+    "gpt-6.2-sol": {
+      "provider": "openai",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 4.0, "output_per_1m": 15.0 }
+    },
+    "gpt-6.1-terra": {
+      "provider": "openai",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 2.0, "output_per_1m": 7.5 }
+    },
+    "gpt-6-luna": {
+      "provider": "openai",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 0.2, "output_per_1m": 0.75 }
+    },
+    "gpt-5.6-terra": {
+      "provider": "openai",
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
+      "context_window": 1050000,
+      "max_input": 922000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 4.0, "output_per_1m": 18.0 }
+    },
+    "gpt-5.5": {
+      "provider": "openai",
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 10.0, "output_per_1m": 45.0 }
+    },
+    "gpt-5.4": {
+      "provider": "openai",
+      "input_per_1m": 2.5,
+      "output_per_1m": 15.0,
+      "context_window": 1050000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 272000, "input_per_1m": 5.0, "output_per_1m": 22.5 }
+    },
+    "gpt-5.4-mini": {
+      "provider": "openai",
+      "input_per_1m": 0.75,
+      "output_per_1m": 4.5,
+      "context_window": 400000,
+      "max_input": 272000,
+      "max_output": 128000
+    },
+    "gpt-5.4-nano": {
+      "provider": "openai",
+      "deprecated": true,
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.25,
+      "context_window": 400000,
+      "max_input": 272000,
+      "max_output": 128000
+    },
+    "gpt-4.1": {
+      "provider": "openai",
+      "deprecated": true,
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
+      "context_window": 1047576,
+      "max_output": 32768
+    },
+    "gpt-4o": {
+      "provider": "openai",
+      "deprecated": true,
+      "input_per_1m": 2.5,
+      "output_per_1m": 10.0,
+      "context_window": 128000,
+      "max_output": 16384
+    },
+    "gpt-4o-mini": {
+      "provider": "openai",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "context_window": 128000,
+      "max_output": 16384
+    },
+    "o3": {
+      "provider": "openai",
+      "deprecated": true,
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
+      "context_window": 200000,
+      "max_output": 100000
+    },
+
+    "claude-fable-5-2": {
+      "provider": "anthropic",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "context_window": 1000000,
+      "max_output": 128000
+    },
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "context_window": 1000000,
+      "max_output": 128000
+    },
+    "claude-sonnet-5-5": {
+      "provider": "anthropic",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "context_window": 1000000,
+      "max_output": 128000
+    },
+    "claude-haiku-5-5": {
+      "provider": "anthropic",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "context_window": 1000000,
+      "max_output": 128000,
+      "long_context": { "above_input_tokens": 100000, "input_per_1m": 0.5, "output_per_1m": 2.5 }
+    },
+    "claude-opus-5": {
+      "provider": "anthropic",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "context_window": 1000000,
+      "max_output": 128000
+    },
+    "claude-sonnet-5": {
+      "provider": "anthropic",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "context_window": 1000000,
+      "max_output": 128000
+    },
+    "claude-haiku-4-5": {
+      "provider": "anthropic",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "context_window": 200000,
+      "max_output": 64000
+    },
+
+    "gemini-4-carbon": {
+      "provider": "google",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "context_window": 1048576,
+      "max_output": 65536,
+      "price_changes": [{ "effective": "2026-12-01", "input_per_1m": 4.0, "output_per_1m": 20.0 }]
+    },
+    "gemini-4-argon": {
+      "provider": "google",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "context_window": 1048576,
+      "max_output": 65536,
+      "price_changes": [{ "effective": "2026-12-01", "input_per_1m": 4.0, "output_per_1m": 20.0 }]
+    },
+    "gemini-4-neon": {
+      "provider": "google",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "context_window": 1048576,
+      "max_output": 65536
+    },
+    "gemini-4-hydrogen": {
+      "provider": "google",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "context_window": 1048576,
+      "max_output": 65536
+    },
+    "gemini-3.8-flash": {
+      "provider": "google",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.75,
+      "context_window": 1048576,
+      "max_output": 65536,
+      "price_changes": [{ "effective": "2027-01-01", "input_per_1m": 1.5, "output_per_1m": 7.5 }]
+    },
+    "gemini-3.5-flash-lite": {
+      "provider": "google",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "context_window": 1048576,
+      "max_output": 65536
+    },
+    "gemini-3.1-pro-preview": {
+      "provider": "google",
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
+      "context_window": 1048576,
+      "max_output": 65536,
+      "long_context": { "above_input_tokens": 200000, "input_per_1m": 4.0, "output_per_1m": 18.0 }
+    }
+  }
+}
