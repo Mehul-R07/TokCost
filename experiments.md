@@ -114,6 +114,26 @@ I checked this with TokCost's tokenizers:
 
 Half the words doesn't mean half the tokens on general-purpose tokenizers. Sanskrit still costs about the same as English, or more. The ~2× advantage needs a tokenizer built for Sanskrit.
 
+**Testing it with a Sanskrit tokenizer (`node sanskrit.js`).** [Grantha](https://github.com/GranthaLLM/tokenizer) is an open BPE tokenizer (Apache 2.0) with a 128k vocabulary, trained only on Sanskrit and English. I compared it with o200k on 7 Sanskrit lines and their English translations. As a check, Grantha's README example verse gives 29 tokens here too.
+
+| Pair (Sanskrit vs English) | o200k | Grantha |
+|---|---:|---:|
+| सः ग्रामं गच्छति। / He is going to the village. | 8 vs 7 | 4 vs 6 |
+| राजपुरुषः / the king's man | 4 vs 4 | 2 vs 3 |
+| सत्यमेव जयते। / Truth alone triumphs. | 7 vs 5 | 3 vs 4 |
+| वसुधैव कुटुम्बकम्। / The whole world is one family. | 12 vs 7 | 4 vs 6 |
+| विद्या ददाति विनयम्। / Knowledge gives humility. | 10 vs 4 | 4 vs 4 |
+| Gita 2.47 (कर्मण्येवाधिकारस्ते…) / translation | 38 vs 34 | 20 vs 32 |
+| Madhva verse (नारायणं निखिल…) / translation | 56 vs 53 | 29 vs 51 |
+| **All pairs: Sanskrit ÷ English** | **1.18×** | **0.62×** |
+
+- With a tokenizer built for Sanskrit, the claim holds: Sanskrit needed about 40% fewer tokens than English, close to the "about half" from the reading. On o200k the same Sanskrit costs 18% *more* than English.
+- Grantha didn't make English worse. My English paragraph is 80 tokens on Grantha vs 88 on o200k.
+- Specializing has a cost. On my Session 2 paragraphs:
+  - Hindi: 120 on Grantha vs 119 on o200k. Same Devanagari script, so no loss.
+  - Gujarati: **390 vs 144**. It has almost no merges in Grantha, so it falls back to raw bytes, about 2.7× worse. This is "the vocabulary is fixed, so languages compete for it", measured.
+- Caveat: my pairs are short, famous, compound-heavy lines that Grantha has probably seen in training, and the English translations are wordy. On a large benchmark of modern sentences (FLORES), Grantha's own README reports Sanskrit at **1.27×** English. Sanskrit's advantage depends on the kind of text: classical verse gains, modern prose doesn't.
+
 **How open models get better at Indian languages: vocabulary merging.** Examples are Airavata, OpenHathi and Tamil-Llama, which were built on Llama and Mistral.
 1. Train a small BPE tokenizer (about 20k tokens) on the target language.
 2. Keep only the tokens the base tokenizer doesn't already have.
