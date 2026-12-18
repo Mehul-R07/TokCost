@@ -10,13 +10,10 @@
 //
 // The first run downloads Grantha's tokenizer.json (~19 MB) into .cache/grantha/.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { getEncoding } from "js-tiktoken";
-import { Tokenizer } from "@huggingface/tokenizers";
-
-const GRANTHA_URL = "https://raw.githubusercontent.com/GranthaLLM/tokenizer/main/release/hf/";
-const CACHE = new URL("./.cache/grantha/", import.meta.url);
+import { loadGrantha } from "./grantha.js";
 
 // Same meaning, Sanskrit and English. Translations are plain, not literary.
 const PAIRS = [
@@ -109,22 +106,6 @@ function showSplits(text) {
   console.log(`\n${text}`);
   console.log(`  o200k   (${o.length}): ${o.join("|")}`);
   console.log(`  Grantha (${g.length}): ${g.join("|")}`);
-}
-
-async function loadGrantha() {
-  mkdirSync(CACHE, { recursive: true });
-  const files = {};
-  for (const name of ["tokenizer.json", "tokenizer_config.json"]) {
-    const path = new URL(name, CACHE);
-    if (!existsSync(path)) {
-      console.log(`Downloading Grantha ${name}…`);
-      const res = await fetch(GRANTHA_URL + name);
-      if (!res.ok) throw new Error(`Download failed: HTTP ${res.status} for ${name}`);
-      writeFileSync(path, await res.text());
-    }
-    files[name] = JSON.parse(readFileSync(path, "utf8"));
-  }
-  return new Tokenizer(files["tokenizer.json"], files["tokenizer_config.json"]);
 }
 
 function words(t) {

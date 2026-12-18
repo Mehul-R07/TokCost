@@ -31,6 +31,21 @@ Run on 2026-12-18 with `node experiments.js --write`. Tokens = o200k_base; cl100
 - Minified JSON saves 42% vs pretty JSON (52 → 30), because indentation and newlines are tokens too.
 - Numbers are cut into 3-digit chunks: `1234567890` → `123|456|789|0` (4 tokens). Commas make it worse: `1,234,567,890` is 7 tokens.
 
+### Fertility: tokens per word (`node experiments.js --fertility`)
+
+| Sample | Words | cl100k | o200k | Grantha |
+|---|---:|---:|---:|---:|
+| English | 71 | 1.27 | 1.24 | 1.13 |
+| Hindi | 80 | 5.09 | 1.49 | 1.50 |
+| Gujarati | 66 | 9.47 | 2.18 | 5.91 |
+| Hinglish | 81 | 2.14 | 1.98 | 2.17 |
+
+- On cl100k a Gujarati word is cut into about **9.5 pieces**, usually raw bytes. On o200k it's about 2.2. That's the vocabulary upgrade, in one number.
+- Hindi went from 5.1 to 1.5 tokens per word between the two OpenAI tokenizers. It's now close to English (1.24).
+- Grantha (Sanskrit + English only) handles Hindi as well as o200k does, because both are written in Devanagari, but it drops Gujarati back to almost cl100k levels (5.9).
+- Hinglish stays at about 2 on every tokenizer. None of them has learned romanized Hindi words.
+- Fertility and cost aren't the same thing. The same meaning takes a different number of words in each language (Hindi 80, Gujarati 66, English 71). Use total tokens for cost, and tokens per word for how well a tokenizer keeps words whole.
+
 ### Session 4: provider counts (Gemini, free countTokens)
 
 The **overhead** is the fixed formatting tokens added to every message. The **text ratio** is the provider's count of the text itself compared with OpenAI's o200k count.
@@ -47,6 +62,21 @@ The **overhead** is the fixed formatting tokens added to every message. The **te
 - Gujarati costs the most everywhere, but how much more than Hindi depends on the model: about 21% on OpenAI, 47% on Gemini 3.x and 56% on Gemini 4.
 - (English shows 93 here vs 92 earlier because samples/english.txt ends with a newline, which verify.js counts as a token.)
 - Claude: not checked yet, because the account needs credit even for the free count_tokens endpoint.
+
+### Session 4: one live call (gemini-3.8-flash)
+
+`node verify.js -f samples/english.txt -m gemini-3.8-flash --live -o 100` cost about $0.0004.
+
+| | Estimate | Real (`usage` field) |
+|---|---:|---:|
+| Input tokens | 88 | 93 (−5.4%) |
+| Output tokens | 100 (the cap) | 96, of which **93 thinking** |
+| Cost | $0.000441 | $0.000430 |
+
+- The real input (93) is identical to the free `countTokens` result, so the free endpoint is a valid stand-in for checking input.
+- **Thinking tokens are hidden output.** The model spent 93 of the 100-token budget reasoning. The visible answer was only 3 tokens and was cut off. Thinking is billed at the output rate ($3.75/M here vs $0.75/M input) but never shown.
+- So for a thinking model, "expected output" = answer + reasoning, and the reasoning can be many times the answer. cost.js under-quotes thinking models because it only asks for the answer length.
+- The costs matched within 2.5% only because the output was capped. Without the cap, the real cost would have been well above the estimate.
 
 ### Why: how tokenizers are built (BPE)
 

@@ -9,13 +9,53 @@
 //   Tokens      o200k_base (GPT-4o and later)
 //   Chars/tok   higher = more text per token = cheaper
 //   cl100k      the same text with the older GPT-4 tokenizer, for comparison
+//
+//   node experiments.js --fertility
+// prints tokens per word (fertility) for the language paragraphs instead.
+// 1.0 = one token per word; higher = words get cut into more pieces.
+// Grantha (Sanskrit + English) is included once sanskrit.js has cached it.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { getEncoding } from "js-tiktoken";
+import { isGranthaCached, loadGrantha } from "./grantha.js";
 
 const o200k = getEncoding("o200k_base");
 const cl100k = getEncoding("cl100k_base");
 const sample = (name) => readFileSync(new URL(`./samples/${name}`, import.meta.url), "utf8").trim();
+
+if (process.argv.includes("--fertility")) {
+  await fertility();
+  process.exit(0);
+}
+
+async function fertility() {
+  const tokenizers = {
+    cl100k: (t) => cl100k.encode(t).length,
+    o200k: (t) => o200k.encode(t).length,
+  };
+  if (isGranthaCached()) {
+    const g = await loadGrantha();
+    tokenizers.grantha = (t) => g.encode(t, { add_special_tokens: false }).ids.length;
+  }
+
+  const langs = ["english", "hindi", "gujarati", "hinglish"];
+  const rows = langs.map((name) => {
+    const text = sample(`${name}.txt`);
+    const words = text.split(/\s+/).filter((w) => /[\p{L}\p{M}]/u.test(w)).length;
+    const row = { sample: name, words };
+    for (const [tk, count] of Object.entries(tokenizers)) {
+      const n = count(text);
+      row[`${tk} tokens`] = n;
+      row[`${tk} tok/word`] = (n / words).toFixed(2);
+    }
+    return row;
+  });
+
+  console.log("Fertility = tokens per word (lower is better). Same paragraph, four forms.\n");
+  console.table(rows);
+  console.log("Words differ by language for the same meaning, so compare total tokens for cost and tok/word for how well words survive.");
+  if (!tokenizers.grantha) console.log("Run `node sanskrit.js` once to add the Grantha column.");
+}
 
 const data = {
   name: "Rahul",
