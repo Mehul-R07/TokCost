@@ -23,10 +23,8 @@ import * as readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { select, search, input, number, editor, Separator } from "@inquirer/prompts";
 import { getEncoding } from "js-tiktoken";
+import { pricing, currentRates } from "./rates.js";
 
-const pricing = JSON.parse(
-  readFileSync(new URL("./pricing.json", import.meta.url), "utf8"),
-);
 const PROVIDER_NAMES = { openai: "OpenAI", anthropic: "Anthropic", google: "Google" };
 const OUTPUT_PRESETS = [
   { name: "Short answer", tokens: 150 },
@@ -276,31 +274,6 @@ function report(modelId, text, outputTokens) {
   } else {
     console.log(`✓ Fits in context window (${fmtInt(used)} of ${fmtInt(model.context_window)} tokens, ${((used / model.context_window) * 100).toFixed(1)}%).`);
   }
-}
-
-// Picks the rates that apply today and for this input size.
-function currentRates(m, inputTokens) {
-  let input = m.input_per_1m;
-  let output = m.output_per_1m;
-  const labels = [];
-
-  const today = new Date().toISOString().slice(0, 10);
-  for (const change of m.price_changes ?? []) {
-    if (change.effective <= today) {
-      input = change.input_per_1m;
-      output = change.output_per_1m;
-      labels.push(`price from ${change.effective}`);
-    }
-  }
-
-  const lc = m.long_context;
-  if (lc && inputTokens > lc.above_input_tokens) {
-    input = lc.input_per_1m;
-    output = lc.output_per_1m;
-    labels.push(`long-context rate, input > ${fmtInt(lc.above_input_tokens)}`);
-  }
-
-  return { input, output, label: labels.join("; ") };
 }
 
 function listModels() {

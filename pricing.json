@@ -186,6 +186,7 @@
     },
     "gemini-4-argon": {
       "provider": "google",
+      "deprecated": true,
       "input_per_1m": 2.0,
       "output_per_1m": 10.0,
       "context_window": 1048576,
